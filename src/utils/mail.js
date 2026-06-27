@@ -46,7 +46,8 @@ const emailVerificationMailgenContent = (username, verficationUrl) => {
   return {
     body: {
       name: username,
-      intro: "Welcome to MediVault! We're excited to have you on board. Please verify your email to get started.",
+      intro:
+        "Welcome to MediVault! We're excited to have you on board. Please verify your email to get started.",
       action: {
         instructions:
           "To verify your email please click on the following button",

@@ -13,7 +13,6 @@ const appointmentSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Server auto-assign karta hai yeh dono
     date: {
       type: Date,
       required: true,
@@ -23,13 +22,11 @@ const appointmentSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Patient optional reason de sakta hai
     reason: {
       type: String,
       trim: true,
     },
 
-    // Slot jis pe yeh appointment book hui hai
     slot: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Slot",
@@ -45,7 +42,6 @@ const appointmentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Compound Indexing for Appointment
 appointmentSchema.index({
   patient: 1,
   date: -1,

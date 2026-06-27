@@ -4,16 +4,9 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import asyncHandler from "../utils/AsyncHandler.js";
 import { generateSlotsForDoctor } from "./slot.controller.js";
 
-// ════════════════════════════════════════════════════════════════════════════════
-//  PUBLIC ROUTES (login ki zaroorat nahi)
-// ════════════════════════════════════════════════════════════════════════════════
-
-// GET /api/v1/doctor
-// Sab doctors ki list — specialization se filter bhi kar sako
 export const getAllDoctors = asyncHandler(async (req, res) => {
   const { specialization, search } = req.query;
 
-  // Filter object dynamically banao
   const filter = {};
 
   if (specialization) {
@@ -31,15 +24,13 @@ export const getAllDoctors = asyncHandler(async (req, res) => {
     .select(
       "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
     )
-    .sort({ rating: -1 }); // Rating ke hisaab se sort
+    .sort({ rating: -1 });
 
   return res
     .status(200)
     .json(new ApiResponse(200, doctors, "Doctors fetched successfully"));
 });
 
-// GET /api/v1/doctor/:id
-// Kisi bhi doctor ki public profile
 export const getDoctorById = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -47,7 +38,7 @@ export const getDoctorById = asyncHandler(async (req, res) => {
     .select(
       "-password -refreshToken -emailVerificationToken -emailVerificationExpiry",
     )
-    .populate("clinic"); // Clinic ka pura data bhi aaye
+    .populate("clinic");
 
   if (!doctor) {
     throw new ApiError(404, "Doctor not found");
@@ -58,12 +49,6 @@ export const getDoctorById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, doctor, "Doctor fetched successfully"));
 });
 
-// ════════════════════════════════════════════════════════════════════════════════
-//  PROTECTED ROUTES (Doctor login hona chahiye)
-// ════════════════════════════════════════════════════════════════════════════════
-
-// GET /api/v1/doctor/me
-// Apna profile dekho
 export const getMyProfile = asyncHandler(async (req, res) => {
   const doctor = await Doctor.findById(req.user._id)
     .select(
@@ -84,8 +69,6 @@ export const getMyProfile = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, doctor, "Profile fetched successfully"));
 });
 
-// PATCH /api/v1/doctor/me
-// Apna profile update karo
 export const updateMyProfile = asyncHandler(async (req, res) => {
   const {
     name,
@@ -128,8 +111,6 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, updatedDoctor, "Profile updated successfully"));
 });
 
-// PATCH /api/v1/doctor/change-password
-// Password change karo
 export const changePassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
@@ -152,7 +133,6 @@ export const changePassword = asyncHandler(async (req, res) => {
     throw new ApiError(401, "Incorrect old password");
   }
 
-  // Naya password set karo — pre-save hook bcrypt karega
   doctor.password = newPassword;
   await doctor.save({ validateBeforeSave: false });
 
@@ -161,13 +141,6 @@ export const changePassword = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, {}, "Password changed successfully"));
 });
 
-// ════════════════════════════════════════════════════════════════════════════════
-//  AVAILABILITY MANAGEMENT
-// ════════════════════════════════════════════════════════════════════════════════
-
-// PATCH /api/v1/doctor/availability
-// Doctor apni weekly availability set kare
-// Body: { availability: [{ day: "monday", startTime: "09:00", endTime: "17:00" }] }
 export const setAvailability = asyncHandler(async (req, res) => {
   const { availability } = req.body;
 
@@ -222,10 +195,6 @@ export const setAvailability = asyncHandler(async (req, res) => {
     { new: true },
   ).select("name availability");
 
-  // ─── Trigger slot generation ──────────────────────────────────────────────
-  // Availability save hone ke baad agle 30 din ke slots generate karo.
-  // generateSlotsForDoctor idempotent hai — existing booked slots safe rahenge.
-  // Errors silently catch karo taaki availability update fail na ho.
   generateSlotsForDoctor(req.user._id).catch((err) =>
     console.error(`[Slot Generation] Failed for doctor ${req.user._id}:`, err),
   );
@@ -241,8 +210,6 @@ export const setAvailability = asyncHandler(async (req, res) => {
     );
 });
 
-// GET /api/v1/doctor/:id/availability
-// Public: kisi bhi doctor ki availability dekho
 export const getDoctorAvailability = asyncHandler(async (req, res) => {
   const { id } = req.params;
 

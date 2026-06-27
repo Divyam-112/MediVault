@@ -16,4 +16,4 @@ const familySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-export const Family = mongoose.model("Family", familySchema);  
+export const Family = mongoose.model("Family", familySchema);

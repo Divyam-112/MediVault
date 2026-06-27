@@ -87,9 +87,6 @@ const doctorSchema = new mongoose.Schema(
       select: false,
     },
 
-    // Email verification ke liye
-    // NOTE: default: true for easy testing.
-    // Production mein yeh false kar dena taaki email verify enforce ho.
     isEmailVerified: {
       type: Boolean,
       default: true,
@@ -113,12 +110,10 @@ doctorSchema.pre("save", async function () {
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Password verify karne ke liye
 doctorSchema.methods.isPasswordCorrect = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-// Access Token generate karo
 doctorSchema.methods.generateAccessToken = function () {
   return jwt.sign(
     { _id: this._id, email: this.email, role: this.role },
@@ -127,7 +122,6 @@ doctorSchema.methods.generateAccessToken = function () {
   );
 };
 
-// Refresh Token generate karo
 doctorSchema.methods.generateRefreshToken = function () {
   return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d",

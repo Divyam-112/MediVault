@@ -4,9 +4,7 @@ import asyncHandler from "../utils/AsyncHandler.js";
 import { Patient } from "../models/patient.model.js";
 import { Doctor } from "../models/doctor.model.js";
 
-// Patient ke liye auth verify
 export const verifyPatient = asyncHandler(async (req, res, next) => {
-  // Token cookie ya Authorization header se lo
   const token =
     req.cookies?.accessToken ||
     req.header("Authorization")?.replace("Bearer ", "");
@@ -34,7 +32,6 @@ export const verifyPatient = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Doctor ke liye auth verify
 export const verifyDoctor = asyncHandler(async (req, res, next) => {
   const token =
     req.cookies?.accessToken ||
@@ -63,8 +60,6 @@ export const verifyDoctor = asyncHandler(async (req, res, next) => {
   next();
 });
 
-// Patient ya Doctor — dono mein se koi bhi
-// Prescription detail jaise shared routes ke liye
 export const verifyAny = asyncHandler(async (req, res, next) => {
   const token =
     req.cookies?.accessToken ||
@@ -81,14 +76,17 @@ export const verifyAny = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, "Invalid or expired access token");
   }
 
-  // Pehle patient check karo, phir doctor
-  const patient = await Patient.findById(decoded._id).select("-password -refreshToken");
+  const patient = await Patient.findById(decoded._id).select(
+    "-password -refreshToken",
+  );
   if (patient) {
     req.user = patient;
     return next();
   }
 
-  const doctor = await Doctor.findById(decoded._id).select("-password -refreshToken");
+  const doctor = await Doctor.findById(decoded._id).select(
+    "-password -refreshToken",
+  );
   if (doctor) {
     req.user = doctor;
     return next();

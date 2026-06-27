@@ -55,14 +55,10 @@ const patientSchema = new mongoose.Schema(
       default: "patient",
     },
 
-    // JWT ke liye zaroori
     refreshToken: {
       type: String,
     },
 
-    // Email verification ke liye
-    // NOTE: default: true for easy testing.
-    // Production mein yeh false kar dena taaki email verify enforce ho.
     isEmailVerified: {
       type: Boolean,
       default: true,
@@ -79,18 +75,15 @@ const patientSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Password hashing
 patientSchema.pre("save", async function () {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
 });
 
-// Password verify karne ke liye
 patientSchema.methods.isPasswordCorrect = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-// Access Token generate karo (short-lived: 1 day)
 patientSchema.methods.generateAccessToken = function () {
   return jwt.sign(
     {
@@ -103,13 +96,10 @@ patientSchema.methods.generateAccessToken = function () {
   );
 };
 
-// Refresh Token generate karo (long-lived: 10 days)
 patientSchema.methods.generateRefreshToken = function () {
-  return jwt.sign(
-    { _id: this._id },
-    process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d" },
-  );
+  return jwt.sign({ _id: this._id }, process.env.REFRESH_TOKEN_SECRET, {
+    expiresIn: process.env.REFRESH_TOKEN_EXPIRY || "10d",
+  });
 };
 
 export const Patient = mongoose.model("Patient", patientSchema);
